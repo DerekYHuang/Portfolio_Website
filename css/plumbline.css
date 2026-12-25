@@ -1,0 +1,155 @@
+/* Plumbline: the one-letter puzzle, the tool output, the measured results.
+   The HTML ships solved. js/puzzle.js adds .is-live and the controls. */
+.plumb{
+  container-type:inline-size;            /* cqi = section width without the scrollbar */
+  --edge:max(0px,(100cqi - var(--max))/2);
+  overflow-x:clip;
+}
+.plumb .plumb-intro{margin-top:clamp(20px,2.4vw,36px)}
+.plumb .puzzle-prompt{font-weight:750}
+
+/* ---- puzzle ---- */
+.puzzle{
+  --word:min(calc((100cqi - 2*var(--gutter))/3.16),14rem);
+  display:grid;margin:clamp(40px,5vw,72px) calc(-1*var(--edge)) 0;
+}
+.puzzle figcaption{font-size:1.0625rem;font-weight:550;color:var(--soft);line-height:1.3}
+.puzzle-word{
+  position:relative;isolation:isolate;
+  font-size:var(--word);line-height:1;letter-spacing:-.03em;
+  margin-top:.08em;margin-left:-.05em;padding-bottom:.12em;
+}
+.puzzle-word.first{font-stretch:92%}
+.puzzle-word.checked{font-stretch:88%}
+.puzzle-word .w{white-space:nowrap}
+.puzzle-status{order:1;max-width:33em;font-size:clamp(1.1875rem,1.9vw,1.625rem);line-height:1.38;font-weight:500;text-wrap:pretty}
+.puzzle-truth{order:2;margin-top:clamp(28px,3.4vw,52px)}
+.puzzle>.puzzle-status{margin-top:clamp(12px,1.6vw,24px)}
+
+/* the highlighter: one wet stroke behind the letter that was wrong */
+.puzzle-word mark{position:relative;background:none;color:inherit}
+.puzzle-word mark::before,.letter.is-fixed::before{
+  content:"";position:absolute;z-index:-1;background:var(--vial);
+  inset:.1em -.035em .1em -.02em;
+}
+.letter.is-fixed::before{inset:.045em -.035em .045em -.02em}
+
+/* letters that are buttons */
+.letter{
+  position:relative;display:inline-block;vertical-align:baseline;
+  margin:0;padding:0;border:0;background:none;border-radius:0;
+  font:inherit;font-stretch:inherit;letter-spacing:inherit;line-height:inherit;color:inherit;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.letter::after{content:"";position:absolute;inset:0 -.05em -.04em}   /* touch area */
+.letter:not(.is-fixed)::before{          /* the bar that says "press me" */
+  content:"";position:absolute;left:.06em;right:.03em;bottom:-.02em;height:max(3px,.02em);background:var(--ink);
+}
+.letter:not([aria-disabled]):hover::before{height:max(6px,.045em)}
+.letter[aria-disabled=true]{cursor:default}
+.letter.is-cleared::before,.letter[aria-disabled=true]:not(.is-fixed)::before{visibility:hidden}
+.letter.is-fixed{font-weight:850;font-stretch:88%}
+.letter:focus-visible{outline-width:4px;outline-offset:.03em}
+
+.puzzle-panel{order:1;display:grid;gap:18px;align-items:start;margin-top:clamp(12px,1.6vw,24px)}
+.puzzle-say{display:grid}
+.puzzle-say>*,.puzzle-say::before{grid-area:1/1}
+.puzzle-say::before{                     /* holds room for the longest message */
+  content:attr(data-room);visibility:hidden;
+  max-width:33em;font-size:clamp(1.1875rem,1.9vw,1.625rem);line-height:1.38;font-weight:500;text-wrap:pretty;
+}
+.puzzle-toggle{min-width:14.5em;justify-self:start}
+.puzzle-truth{position:relative}
+.puzzle.is-live:not(.is-solved) .puzzle-truth{visibility:hidden}
+.puzzle.is-live:not(.is-solved) .puzzle-truth::after{   /* a blank line, waiting for the answer */
+  content:"";visibility:visible;position:absolute;inset:auto 0 calc(.2*var(--word));border-bottom:1.5px solid var(--ink);
+}
+
+.puzzle.is-moving .is-fixed{animation:plumb-drop .26s cubic-bezier(.3,0,.2,1.25)}
+.puzzle.is-moving .is-fixed::before{transform-origin:0 50%;animation:plumb-ink .2s .24s ease-out backwards}
+.puzzle.is-moving .puzzle-truth{animation:plumb-show .2s .24s linear backwards}
+@keyframes plumb-drop{from{transform:translateY(-.22em)}}
+@keyframes plumb-ink{from{transform:scaleX(0)}}
+@keyframes plumb-show{from{opacity:0}}
+
+/* ---- how it was built, beside what it prints ---- */
+.plumb-body{display:grid;gap:40px;margin-top:clamp(56px,6vw,96px)}
+.plumb .prose h3+p{margin-top:.9em}
+.plumb-output{
+  background:var(--ink);color:#fff;
+  margin-inline:calc(-1*var(--gutter));padding:28px var(--gutter) 34px;
+}
+.plumb-output figcaption{font-size:1.0625rem;line-height:1.4;color:var(--rule)}
+.plumb-output pre{
+  margin:22px 0 0;white-space:pre-wrap;overflow-wrap:break-word;
+  font:400 clamp(.9375rem,1.45vw,1.3125rem)/1.6 var(--code);
+}
+.plumb-output code{font:inherit}
+.plumb-output pre::first-line{font-weight:700;color:var(--vial)}
+
+/* ---- results ---- */
+.plumb-results{margin-top:clamp(72px,9vw,136px)}
+.plumb-results .table-wrap{margin-top:clamp(24px,3vw,44px);overflow-x:auto}
+.plumb table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.plumb table,.plumb thead,.plumb tbody{display:block}
+.plumb tr{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-block:18px 20px;border-top:1.5px solid var(--ink)}
+.plumb tbody tr:last-child{border-bottom:1.5px solid var(--ink)}
+.plumb thead tr{border-top:0;padding-block:0 14px;align-items:end}
+.plumb th,.plumb td{padding:0;font-weight:inherit;vertical-align:top}
+.plumb thead th{font-size:1rem;line-height:1.35;font-weight:700}
+.plumb thead th:first-child{grid-column:1/-1;font-weight:450;color:var(--soft);margin-bottom:14px}
+.plumb tbody th{grid-column:1/-1;font-weight:600;font-size:1.1875rem;line-height:1.3;margin-bottom:12px;text-wrap:balance}
+.plumb td[colspan]{grid-column:1/-1}
+.plumb td b{display:block;font-weight:850;font-stretch:80%;font-size:clamp(2.75rem,15cqi,4.5rem);line-height:.9;letter-spacing:-.035em}
+.plumb td span{display:block;margin-top:8px;font-size:1rem;line-height:1.4;color:var(--soft)}
+
+/* ---- lessons ---- */
+.plumb-lessons{display:grid;gap:36px;margin-top:clamp(48px,6vw,88px)}
+.plumb-lessons h4{margin:0;font-weight:800;font-stretch:92%;font-size:1.375rem;line-height:1.15;letter-spacing:-.01em}
+.plumb-lessons h4+p{margin-top:.5em;text-wrap:pretty}
+.plumb-results>.links{margin-top:clamp(28px,3.4vw,48px)}
+
+/* 720px: the phrase fits on one line */
+@container (min-width:720px){
+  .puzzle{--word:min(calc((100cqi - 2*var(--gutter))/5.44),24rem)}
+  .puzzle-word{line-height:.92;white-space:nowrap;margin-left:-.06em}
+  .puzzle-word.first{font-stretch:88%}
+  .letter.is-fixed::before{inset:.005em -.035em .005em -.02em}
+  .puzzle-word.checked,.letter.is-fixed{font-stretch:74%}   /* both rows end at the same edge */
+  .puzzle-panel{grid-template-columns:minmax(0,1fr) auto;gap:40px}
+  .puzzle-toggle{justify-self:end}
+
+  .plumb tr{grid-template-columns:minmax(0,1.15fr) 1fr 1fr;column-gap:clamp(24px,4cqi,64px);padding-block:clamp(20px,2.2cqi,32px)}
+  .plumb thead tr{padding-block:0 14px}
+  .plumb thead th:first-child,.plumb tbody th{grid-column:auto;margin-bottom:0}
+  .plumb thead th{font-size:1.0625rem}
+  .plumb tbody th{font-size:clamp(1.1875rem,1.8cqi,1.5rem);line-height:1.25;padding-top:.15em;max-width:15em}
+  .plumb td[colspan]{grid-column:2/-1}
+  .plumb td b{font-size:clamp(4rem,8.4cqi,8rem);line-height:.82}
+  .plumb td span{margin-top:14px;font-size:1.125rem}
+
+  .plumb-lessons{grid-template-columns:1fr 1fr;gap:40px clamp(28px,4cqi,64px)}
+  .plumb-lessons>:first-child{grid-column:1/-1}
+  .plumb-lessons>:first-child p{font-size:clamp(1.375rem,2.1cqi,1.875rem);line-height:1.35;max-width:27em;text-wrap:pretty}
+}
+@container (min-width:1000px){
+  .plumb>.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:clamp(40px,5cqi,88px);align-items:end}
+  .plumb>.wrap>*{grid-column:1/-1}
+  .plumb>.wrap>h2{grid-column:1}
+  .plumb>.wrap>.plumb-intro{grid-column:2;margin:0}
+  .plumb-body{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,5cqi,88px)}
+  .plumb-output{                         /* runs off the right edge of the screen */
+    margin:0 calc(-1*(var(--gutter) + var(--edge))) 0 0;
+    padding:clamp(32px,3.4cqi,56px);display:grid;align-content:start;gap:32px;
+  }
+  .plumb-output pre{margin:0}
+  .plumb-lessons{grid-template-columns:minmax(0,2.1fr) minmax(0,1.15fr) minmax(0,1.15fr)}
+  .plumb-lessons>:first-child{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .puzzle.is-moving .is-fixed,.puzzle.is-moving .is-fixed::before,.puzzle.is-moving .puzzle-truth{animation:none}
+}
+@media (forced-colors:active){
+  .puzzle-word mark::before,.letter.is-fixed::before{forced-color-adjust:none;background:Highlight}
+  .puzzle-word mark,.letter.is-fixed{forced-color-adjust:none;color:HighlightText}
+}

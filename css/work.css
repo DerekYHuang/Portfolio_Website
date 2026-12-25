@@ -1,0 +1,111 @@
+/* Case studies, other projects, experience, contact, footer */
+
+/* ---------- first answer / checked answer ---------- */
+.flip{line-height:.8;letter-spacing:-.045em;word-spacing:.07em;white-space:nowrap;margin-bottom:clamp(44px,6vw,88px)}
+.flip span{display:block}
+
+/* Electricity: same place, same scale, so the digits compare directly */
+#electricity .flip{font-size:clamp(4rem,20.5vw,18.5rem)}
+#electricity .flip .checked{margin-top:.1em}
+
+/* Contamination: the score steps down */
+#contamination .flip{display:flex;justify-content:space-between;align-items:flex-start;font-size:clamp(4rem,17.6vw,16rem)}
+#contamination .flip .checked{margin-top:.42em}
+
+/* ---------- case layout ---------- */
+.section .case-title{font-size:clamp(2.125rem,3.7vw,3.375rem);line-height:.98;margin-bottom:.6em}
+#electricity .case-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,6vw,104px);align-items:start}
+#contamination .prose{max-width:none;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(40px,6vw,104px)}
+#contamination .prose > *{grid-column:2;max-width:36em}
+#contamination .case-title{grid-column:1;grid-row:1 / span 5}
+#contamination .viz{margin-top:clamp(48px,6vw,88px)}
+
+/* ---------- figures ---------- */
+.viz figcaption{margin-bottom:28px}
+.viz figcaption p{margin-top:10px}
+.viz h3{max-width:20em}
+.viz .note{margin-top:24px}
+.viz .note a{padding-block:.85em}   /* 44px target, no layout shift */
+
+#viz-power{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(20px,4vw,56px)}
+#viz-power figcaption,#viz-power .note{grid-column:1/-1}
+.vp-pair{display:flex;flex-direction:column;justify-content:space-between}
+.vp-pair p{font-size:1rem;line-height:1.35}
+.vp-pair span{display:block}
+.vp-pair b{display:block;font-size:1.125rem;font-weight:750}
+.vp-pair text{fill:var(--ink);font-family:var(--sans)}
+.vp-value{font-weight:750;font-size:clamp(1.0625rem,2.1vw,1.75rem);letter-spacing:-.02em}
+.vp-year{font-size:1.0625rem;font-weight:500}
+.vp-now{fill:var(--ink)}
+.vp-then{fill:none;stroke:var(--ink);stroke-width:6}   /* outer half is clipped: 3px drawn */
+.vp-carry{stroke:var(--ink);stroke-width:3}
+.vp-carry-on{stroke:var(--mist);stroke-width:3}
+.vp-base{stroke:var(--ink);stroke-width:1.5}
+
+.vr{border-top:1.5px solid var(--ink)}
+.vr-row,.vr-ids{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);column-gap:32px;align-items:center}
+.vr-row{padding-block:10px;border-bottom:1px solid var(--rule)}
+.vr-row-doc{border-bottom:1.5px solid var(--ink)}
+.vr-row p{display:grid;grid-template-columns:3.75rem minmax(0,1fr);align-items:center;font-weight:550;line-height:1.25}
+.vr-row b{font-size:2.5rem;font-weight:800;line-height:1;letter-spacing:-.03em}
+.vr-row svg{width:100%;height:auto}
+.vr-doc{fill:var(--ink)}
+.vr-miss{fill:none;stroke:var(--ink);stroke-width:4}
+.vr-ok{fill:var(--caught)}
+.vr-false{fill:var(--wrong)}
+.vr-cut{stroke:var(--paper);stroke-width:5;fill:none}
+.vr-ref{stroke:var(--ink);stroke-width:6}
+.vr-bad{stroke:var(--wrong);stroke-width:7;fill:none}
+.vr-none{fill:var(--rule)}
+.vr-ids{padding-top:8px;font-size:.9375rem;color:var(--soft)}
+.vr-ids ol{display:grid;grid-template-columns:repeat(14,1fr);text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---------- also built ---------- */
+.more h2,.experience h2{margin-bottom:clamp(32px,4vw,56px)}
+.more-row,.job{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px clamp(40px,6vw,104px);border-top:1.5px solid var(--ink);padding-block:clamp(24px,2.6vw,36px)}
+.more-row:last-child{padding-bottom:0}
+
+/* ---------- experience ---------- */
+.job h3{font-size:clamp(1.5rem,2.3vw,2rem)}
+.job-head p{margin-top:8px;line-height:1.5}
+.job-list{max-width:42em}
+.job-list li{padding-left:1.25em;position:relative}
+.job-list li::before{content:"";position:absolute;left:0;top:.72em;width:.5em;height:2px;background:var(--ink)}
+.job-list li+li{margin-top:.65em}
+.job:last-child{padding-bottom:0}
+.skills div{display:grid;grid-template-columns:11.5em minmax(0,1fr);gap:4px 24px;padding-block:14px;border-top:1px solid var(--rule)}
+.skills div:first-child{border-top:0;padding-top:0}
+.skills dt{font-weight:750;line-height:1.4}
+.skills dd{line-height:1.5}
+
+/* ---------- contact ---------- */
+.contact h2{word-spacing:.05em;font-size:clamp(2.5rem,7vw,6.5rem);line-height:.92}
+.contact h2 span{display:block}
+.contact h2 .checked{margin-top:.06em}
+.contact .lead{margin-top:clamp(24px,2.6vw,40px)}
+.contact-email{margin-top:clamp(40px,6vw,88px);font-weight:850;font-stretch:88%;font-size:clamp(1.75rem,10.6vw,10.25rem);line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.contact-email a{display:inline-block;padding-block:.08em;text-decoration-thickness:.045em;text-underline-offset:.13em}
+.contact-email a:hover{text-decoration-thickness:.1em}
+.contact .actions{margin-top:clamp(28px,3vw,44px)}
+
+/* ---------- footer ---------- */
+.foot{background:var(--ink);color:#fff;padding-block:28px}
+.foot p{font-size:1rem}
+.foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.foot :focus-visible{outline-color:var(--vial)}
+
+@media (max-width:900px){
+  #electricity .case-grid,#contamination .prose{grid-template-columns:minmax(0,1fr)}
+  #contamination .prose > *,#contamination .case-title{grid-column:1;grid-row:auto}
+}
+@media (max-width:760px){
+  #electricity .flip{font-size:clamp(4rem,24vw,11rem)}
+  .vp-value{font-size:clamp(.9375rem,4.4vw,1.5rem)}
+  #contamination .flip{display:block;font-size:clamp(4rem,29vw,13rem)}
+  #contamination .flip .checked{margin-top:.1em;text-align:right}
+  .more-row,.job{grid-template-columns:minmax(0,1fr)}
+  .vr-row,.vr-ids{grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .vr-row b{font-size:2rem}
+  .vr-row p{grid-template-columns:3.25rem minmax(0,1fr)}
+  .skills div{grid-template-columns:minmax(0,1fr)}
+}
