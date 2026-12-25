@@ -1,5 +1,5 @@
 /* The field: 500 plumb lines, one per query, drawn on one canvas.
-   Only the totals are measured, so the order is a fixed shuffle and means nothing. */
+   Order and outcome are the real ones from the benchmark run. */
 (function () {
   'use strict';
   var root = document.getElementById('field');
@@ -13,21 +13,18 @@
 
   var FAILED = 0, RIGHT = 1, WRONG = 2, CAUGHT = 3;
 
-  /* 146 failed, 46 right, 308 silently wrong, of which Plumbline flags 68 */
+  /* The measured outcome of every query, in benchmark question order, for the run
+     qwen7b-r1: 0 failed visibly, 1 right, 2 silently wrong, 3 silently wrong and
+     flagged by Plumbline. Reproduce with `python -m bench.reproduce` in the Plumbline repo. */
+  var OUTCOMES =
+    '2320202023022302030223030000022132202320000002220023231121223202030212220003202222020222222213302010' +
+    '2100103302321232120210001123220222232222222203022001222223233023121012132300233232222002302213011230' +
+    '0012320000033032002220020022130200003220003202320200211202320022220222202122002002020222202000203133' +
+    '1100302320221322211102022222322321222122122222222021202222222322302222222222220322222022203222022222' +
+    '2033002222022230200000202202200200202222000202222220001223222200022031110231231230231022222030031303';
+
   function build() {
-    var list = [], i, j, t, seed = 354;
-    function add(kind, n) { while (n--) list.push(kind); }
-    add(FAILED, 146); add(RIGHT, 46); add(WRONG, 308 - 68); add(CAUGHT, 68);
-    function random() { // mulberry32
-      seed = (seed + 0x6D2B79F5) | 0;
-      var r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-    }
-    for (i = list.length - 1; i > 0; i--) {
-      j = Math.floor(random() * (i + 1));
-      t = list[i]; list[i] = list[j]; list[j] = t;
-    }
+    var list = OUTCOMES.split('').map(Number);
     var n = [0, 0, 0, 0];
     list.forEach(function (k) { n[k]++; });
     if (list.length !== 500 || n[FAILED] !== 146 || n[RIGHT] !== 46 ||
@@ -48,12 +45,12 @@
     },
     {
       html: '<span class="checked">46 were right.</span> The other 308 returned a wrong answer with no warning.',
-      button: 'Run Plumbline on them',
+      button: 'Now run my checker',
       label: '500 plumb lines, one per query. 146 are snapped. Of the 354 that looked identical, 46 still hang straight and 308 now lean and are red: they returned a wrong answer with no warning.'
     },
     {
-      html: 'I built Plumbline to catch these before they run. It flagged 68 of the 308. The other 240 got past it.',
-      button: 'Hang them again',
+      html: '<span class="checked">So I built a checker.</span> Plumbline flagged 68 of the 308 before they ran, with 1 false alarm on the 46 right ones.',
+      button: 'Start over',
       label: '500 plumb lines, one per query. 146 are snapped, 46 hang straight and 308 lean. 68 of the leaning lines now carry a large blue weight: Plumbline flagged them. The other 240 are unchanged.'
     }
   ];
@@ -62,7 +59,7 @@
   var WAVE = 300, SWING = 640, GROW = 300;
   var css = getComputedStyle(document.documentElement);
   function token(name, fallback) { return css.getPropertyValue(name).trim() || fallback; }
-  var INK = token('--ink', '#12201D'), RED = token('--wrong', '#B3200D'), BLUE = token('--caught', '#1B39B4');
+  var INK = token('--ink', '#12201D'), RED = token('--wrong', '#B3200D'), BLUE = token('--caught', '#1B39B4'), FADED = '#6E7638';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var state = 0, frame = 0, began = 0, geo = null;
@@ -93,6 +90,7 @@
   /* Each colour is one path, so a frame is a handful of fills and strokes. */
   function draw() {
     var g = geo, i, x, y, a, s, c, big, kind;
+    var offS = new Path2D(), offW = new Path2D(), okS = new Path2D(), okW = new Path2D();
     var inkS = new Path2D(), inkW = new Path2D(), redS = new Path2D(), redW = new Path2D(), blueW = new Path2D();
     function put(path, px, py) { path.lineTo(x + px * c + py * s, y + py * c - px * s); }
     function hang(path, from, to) {
@@ -114,9 +112,15 @@
       y = Math.floor(i / g.cols) * g.pitch;
       a = angle[i]; s = Math.sin(a); c = Math.cos(a);
       if (kind === FAILED) {
-        hang(inkS, 0, g.string * 0.34);
-        hang(inkS, g.string * 0.8 + g.drop, g.string + g.drop);
-        plumb(inkW, g.string + g.drop, g.half, g.bob);
+        var fs = state ? offS : inkS;
+        hang(fs, 0, g.string * 0.34);
+        hang(fs, g.string * 0.8 + g.drop, g.string + g.drop);
+        plumb(state ? offW : inkW, g.string + g.drop, g.half, g.bob);
+        continue;
+      }
+      if (state && kind === RIGHT) { // once checked, the right answers stand out
+        hang(okS, 0, g.string);
+        plumb(okW, g.string - g.bob * 0.3, g.half * 1.7, g.bob * 1.3);
         continue;
       }
       var red = a > LEAN * 0.4;
@@ -130,6 +134,9 @@
     ctx.lineWidth = g.thin;
     ctx.fillStyle = INK;
     for (i = 0; i < 500 / g.cols; i++) ctx.fillRect(0, Math.round(i * g.pitch * g.dpr) / g.dpr, g.w, g.thin);
+    ctx.strokeStyle = ctx.fillStyle = FADED; ctx.stroke(offS); ctx.fill(offW);
+    ctx.strokeStyle = ctx.fillStyle = INK;
+    ctx.lineWidth = g.thin * 2.5; ctx.stroke(okS); ctx.fill(okW); ctx.lineWidth = g.thin;
     ctx.strokeStyle = INK; ctx.stroke(inkS);
     ctx.fillStyle = INK; ctx.fill(inkW);
     ctx.strokeStyle = RED; ctx.stroke(redS);
@@ -185,7 +192,8 @@
   button.type = 'button';
   button.className = 'btn btn-solid field-button';
   var timer = 0;
-  button.addEventListener('click', function () {
+  button.addEventListener('click', function (e) {
+    if (e.detail > 1) return; // a double-click must not skip the reveal
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     state = (state + 1) % 3;

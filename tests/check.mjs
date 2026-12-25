@@ -11,7 +11,8 @@ const PLUMB = 'https://github.com/DerekYHuang/Plumbline/blob/main/';
 const POWER = 'https://github.com/DerekYHuang/Datacenter_Footprint_Tracker/blob/main/README.md';
 const RAG = 'https://github.com/DerekYHuang/Semiconductor_Risk_Q-A/blob/main/README.md';
 const MATH = 'https://github.com/benjiengee/151B_SP26_Competition/tree/derek';
-const RAG_RUN = 'https://github.com/DerekYHuang/Semiconductor_Risk_Q-A/blob/main/outputs/eval_results/eval_debug01.csv';
+const RAG_RUN = 'https://github.com/DerekYHuang/Semiconductor_Risk_Q-A/blob/main/outputs/eval_results/eval_baseline.csv';
+const RAG_METRIC = 'https://github.com/DerekYHuang/Semiconductor_Risk_Q-A/blob/main/src/eval/metrics.py';
 const EIA_2000 = 'https://www.eia.gov/electricity/state/archive/sep2010.pdf';
 const EIA_2024 = 'https://www.eia.gov/electricity/state/california/';
 const RUN = PLUMB + 'results/2026-11-15_qwen7b-r1_summary.json';
@@ -25,10 +26,15 @@ const NUMBERS = [
   { in: 'field', text: 'only 46', source: RUN },
   { in: 'field', text: 'other 308', source: RUN },
   { in: 'work', text: '22.1%', ratio: [68, 308], source: PLUMB + 'README.md' },
-  { in: 'work', text: '99.5%', ratio: [195, 196], source: PLUMB + 'README.md' },
+  { in: 'work', text: '98.6%', ratio: [68, 69], source: PLUMB + 'results/2026-11-16_qwen7b-r1_checks_summary.json' },
+  { in: 'work', text: '30 by my rules', source: PLUMB + 'results/2026-11-16_qwen7b-r1_checks_summary.json', sum: [30, 38, 68] },
+  { in: 'work', text: '29 by my rules', source: PLUMB + 'results/2026-11-23_qwen35-4b-r1_checks_summary.json', sum: [29, 56, 85] },
+  { in: 'work', text: '0 of 500', source: PLUMB + 'results/2026-11-16_qwen7b-r1_checks_summary.json' },
+  { in: 'work', text: '87.0%', ratio: [308, 354], counts: [], source: RUN },
+  { in: 'work', text: '84.4%', ratio: [335, 397], counts: [], source: PLUMB + 'results/2026-11-23_qwen35-4b-r1_checks_summary.json' },
   { in: 'work', text: '1.8%', ratio: [9, 500], source: PLUMB + 'README.md' },
   { in: 'work', text: '25.4%', ratio: [85, 335], source: PLUMB + 'README.md' },
-  { in: 'work', text: '97.2%', ratio: [139, 143], source: PLUMB + 'docs/findings-log.md' },
+  { in: 'work', text: '95.5%', ratio: [85, 89], source: PLUMB + 'results/2026-11-23_qwen35-4b-r1_checks_summary.json' },
   { in: 'work', text: '30 misses', source: PLUMB + 'docs/m3-hand-review.md' },
   { in: 'work', text: '14 real typos', source: PLUMB + 'docs/findings-log.md' },
   { in: 'electricity', text: 'r = 0.00', source: POWER },
@@ -41,8 +47,8 @@ const NUMBERS = [
   { in: 'electricity', text: '0.7%', ratio: [245717 - 244057, 244057], counts: [], source: EIA_2024 },
   { in: 'contamination', text: '4 of 7', source: RAG },
   { in: 'contamination', text: '3 of 7', source: RAG },
-  { in: 'contamination', text: '6 of 14', source: RAG_RUN },
-  { in: 'contamination', text: '13 right documents', source: RAG_RUN },
+  { in: 'contamination', text: '6 of 10', source: RAG_RUN },
+  { in: 'contamination', text: '4 of 10', source: RAG_METRIC },
   { in: 'more-title', text: '60.4%', ratio: [151, 250], counts: ['151 right', '250-question'], source: MATH },
 ];
 

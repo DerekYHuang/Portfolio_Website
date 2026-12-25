@@ -67,7 +67,7 @@
       else b.removeAttribute('aria-disabled');
     });
     spoken.textContent = solved ? 'Locally funded' : phrase;
-    caption.textContent = solved ? captionText + ', corrected' : captionText;
+    caption.textContent = solved ? 'What the data holds' : captionText;
     toggle.textContent = solved ? 'Put the mistake back' : 'Show me';
     status.textContent = message;
   }

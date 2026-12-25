@@ -11,8 +11,9 @@
 /* ---- puzzle ---- */
 .puzzle{
   --word:min(calc((100cqi - 2*var(--gutter))/3.16),14rem);
-  display:grid;margin:clamp(40px,5vw,72px) calc(-1*var(--edge)) 0;
+  display:grid;grid-template-columns:minmax(0,1fr);margin:clamp(40px,5vw,72px) calc(-1*var(--edge)) 0;
 }
+.puzzle figcaption,.puzzle-panel{margin-inline:var(--edge)}
 .puzzle figcaption{font-size:1.0625rem;font-weight:550;color:var(--soft);line-height:1.3}
 .puzzle-word{
   position:relative;isolation:isolate;
@@ -51,26 +52,21 @@
 .letter.is-fixed{font-weight:850;font-stretch:88%}
 .letter:focus-visible{outline-width:4px;outline-offset:.03em}
 
-.puzzle-panel{order:1;display:grid;gap:18px;align-items:start;margin-top:clamp(12px,1.6vw,24px)}
+.puzzle-panel{order:1;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;margin-top:clamp(12px,1.6vw,24px)}
 .puzzle-say{display:grid}
 .puzzle-say>*,.puzzle-say::before{grid-area:1/1}
 .puzzle-say::before{                     /* holds room for the longest message */
   content:attr(data-room);visibility:hidden;
   max-width:33em;font-size:clamp(1.1875rem,1.9vw,1.625rem);line-height:1.38;font-weight:500;text-wrap:pretty;
 }
-.puzzle-toggle{min-width:14.5em;justify-self:start}
+.puzzle-toggle{min-width:min(14.5em,100%);justify-self:start}
 .puzzle-truth{position:relative}
-.puzzle.is-live:not(.is-solved) .puzzle-truth{visibility:hidden}
-.puzzle.is-live:not(.is-solved) .puzzle-truth::after{   /* a blank line, waiting for the answer */
-  content:"";visibility:visible;position:absolute;inset:auto 0 calc(.2*var(--word));border-bottom:1.5px solid var(--ink);
-}
+.puzzle.is-live .puzzle-truth{display:none}   /* once playable, the word itself becomes the answer */
 
 .puzzle.is-moving .is-fixed{animation:plumb-drop .26s cubic-bezier(.3,0,.2,1.25)}
 .puzzle.is-moving .is-fixed::before{transform-origin:0 50%;animation:plumb-ink .2s .24s ease-out backwards}
-.puzzle.is-moving .puzzle-truth{animation:plumb-show .2s .24s linear backwards}
 @keyframes plumb-drop{from{transform:translateY(-.22em)}}
 @keyframes plumb-ink{from{transform:scaleX(0)}}
-@keyframes plumb-show{from{opacity:0}}
 
 /* ---- how it was built, beside what it prints ---- */
 .plumb-body{display:grid;gap:40px;margin-top:clamp(56px,6vw,96px)}
@@ -92,7 +88,7 @@
 .plumb-results .table-wrap{margin-top:clamp(24px,3vw,44px);overflow-x:auto}
 .plumb table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
 .plumb table,.plumb thead,.plumb tbody{display:block}
-.plumb tr{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;padding-block:18px 20px;border-top:1.5px solid var(--ink)}
+.plumb tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;padding-block:18px 20px;border-top:1.5px solid var(--ink)}
 .plumb tbody tr:last-child{border-bottom:1.5px solid var(--ink)}
 .plumb thead tr{border-top:0;padding-block:0 14px;align-items:end}
 .plumb th,.plumb td{padding:0;font-weight:inherit;vertical-align:top}
@@ -104,6 +100,7 @@
 .plumb td span{display:block;margin-top:8px;font-size:1rem;line-height:1.4;color:var(--soft)}
 
 /* ---- lessons ---- */
+.plumb-results>.note{margin-top:20px}
 .plumb-lessons{display:grid;gap:36px;margin-top:clamp(48px,6vw,88px)}
 .plumb-lessons h4{margin:0;font-weight:800;font-stretch:92%;font-size:1.375rem;line-height:1.15;letter-spacing:-.01em}
 .plumb-lessons h4+p{margin-top:.5em;text-wrap:pretty}
@@ -137,7 +134,7 @@
   .plumb>.wrap>*{grid-column:1/-1}
   .plumb>.wrap>h2{grid-column:1}
   .plumb>.wrap>.plumb-intro{grid-column:2;margin:0}
-  .plumb-body{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,5cqi,88px)}
+  .plumb-body{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,6vw,104px)}
   .plumb-output{                         /* runs off the right edge of the screen */
     margin:0 calc(-1*(var(--gutter) + var(--edge))) 0 0;
     padding:clamp(32px,3.4cqi,56px);display:grid;align-content:start;gap:32px;
@@ -147,9 +144,9 @@
   .plumb-lessons>:first-child{grid-column:auto}
 }
 @media (prefers-reduced-motion:reduce){
-  .puzzle.is-moving .is-fixed,.puzzle.is-moving .is-fixed::before,.puzzle.is-moving .puzzle-truth{animation:none}
+  .puzzle.is-moving .is-fixed,.puzzle.is-moving .is-fixed::before{animation:none}
 }
 @media (forced-colors:active){
   .puzzle-word mark::before,.letter.is-fixed::before{forced-color-adjust:none;background:Highlight}
-  .puzzle-word mark,.letter.is-fixed{forced-color-adjust:none;color:HighlightText}
+  .puzzle-word mark,.letter.is-fixed{forced-color-adjust:none;color:HighlightText;z-index:0;background:Highlight}
 }

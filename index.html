@@ -70,7 +70,7 @@
     <div class="hero-grid">
       <div>
         <h1 id="hero-title"><span class="first">It looked right.</span> <span class="checked">I checked.</span></h1>
-        <p class="lede"><strong>Derek Huang, data scientist.</strong> I build data pipelines and AI tools, then test whether their answers are true. B.S. Data Science, UC San Diego, 2026. Previously a data scientist intern at Data Science Alliance.</p>
+        <p class="lede"><strong>Derek Huang, data scientist.</strong> I build data pipelines and AI tools, then test whether their answers are true. UC San Diego, B.S. Data Science, 2026. Previously an intern at Data Science Alliance. Open to data science, machine learning and AI engineering roles. U.S. citizen.</p>
         <div class="actions">
           <a class="btn btn-solid" href="mailto:dyh003@ucsd.edu">Email me</a>
           <a class="btn" href="#work">See the work</a>
@@ -78,6 +78,7 @@
         </div>
       </div>
       <picture class="portrait">
+        <source media="(max-width:760px)" srcset="assets/img/blank.gif">
         <source type="image/avif" srcset="assets/img/derek-huang-480.avif 480w, assets/img/derek-huang-960.avif 960w" sizes="(max-width:760px) 0px, 330px">
         <source type="image/webp" srcset="assets/img/derek-huang-480.webp 480w, assets/img/derek-huang-960.webp 960w" sizes="(max-width:760px) 0px, 330px">
         <img src="assets/img/derek-huang-480.jpg" width="480" height="629" alt="Derek Huang, wearing round glasses and a charcoal polo shirt">
@@ -91,7 +92,7 @@
         <div class="field-controls" hidden></div>
       </div>
       <div class="field-stage"></div>
-      <p class="field-note">One line is one query, drawn from the measured totals; position carries no meaning. Queries by qwen2.5-coder:7b on 500 mostly hard questions from the BIRD Mini-Dev benchmark. <a href="https://github.com/DerekYHuang/Plumbline/tree/main/results">See the results files</a>.</p>
+      <p class="field-note">Each line is one real query and its measured result, in question order. Queries by qwen2.5-coder:7b on 500 mostly hard questions from the <a href="https://github.com/bird-bench/mini_dev">BIRD Mini-Dev</a> benchmark (CC BY-SA 4.0). <a href="https://github.com/DerekYHuang/Plumbline/tree/main/results">See the results files</a>.</p>
     </div>
   </div>
 </section>
@@ -99,7 +100,7 @@
 <section class="section plumb" id="work" aria-labelledby="plumb-title">
   <div class="wrap">
     <h2 id="plumb-title">One capital letter. No&nbsp;error message.</h2>
-    <p class="lead plumb-intro">Asked about California schools, an AI model filtered on a label that isn’t in the data. The query ran, no error appeared, and the answer was wrong. <span class="puzzle-prompt" hidden>Find the letter it got wrong.</span></p>
+    <p class="lead plumb-intro">Asked about California schools, an AI model searched for a label spelled differently from the data. The query ran, no error appeared, and the answer was wrong. <span class="puzzle-prompt" hidden>Find the letter it got wrong.</span></p>
 
     <!-- PUZZLE MODULE: js/puzzle.js + css/plumbline.css -->
     <div class="puzzle" id="puzzle">
@@ -118,7 +119,7 @@
       <div class="prose">
         <h3>So I built Plumbline</h3>
         <p>Plumbline is an open-source Python tool that checks AI-written SQL against the real data before it runs. It profiles a database once, learns which values each column actually holds, then tells the AI what is wrong and what to use instead.</p>
-        <p>Before writing it, I ran three existing checkers on the same queries. None of them flagged this one. They all handled double-counting from joins, so I reused one of them, <a href="https://github.com/rohitchaurasia195-web/GRAINGUARD">grainguard</a>, for that and built the part nobody covered.</p>
+        <p>Before writing it, I ran three existing checkers on the same queries. None of them flagged this one. They all handled double-counting from joins, so I reused one of them, <a href="https://github.com/rohitchaurasia195-web/GRAINGUARD">grainguard</a>, for that and built the value checks none of the three had.</p>
       </div>
       <figure class="plumb-output">
         <figcaption>Plumbline’s output for a simplified version of that query</figcaption>
@@ -130,39 +131,69 @@
     </div>
 
     <div class="plumb-results">
-      <h3>What it catches, and what it doesn’t</h3>
+      <h3>When it speaks up, it’s almost always right</h3>
       <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Measured on 500 questions per model</th><th scope="col">qwen2.5-coder:7b</th><th scope="col">qwen3.5:4b, held out</th></tr></thead>
+        <thead><tr><th scope="col">500 questions, answered by two AI models</th><th scope="col">qwen2.5-coder:7b</th><th scope="col">qwen3.5:4b, tested after I froze the rules</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Silent wrong answers caught before running</th><td><b>22.1%</b> <span>68 of 308</span></td><td><b>25.4%</b> <span>85 of 335</span></td></tr>
-          <tr><th scope="row">Flagged AI answers that really were wrong</th><td><b>99.5%</b> <span>195 of 196</span></td><td><b>97.2%</b> <span>139 of 143</span></td></tr>
-          <tr><th scope="row">Known-correct queries wrongly flagged</th><td colspan="2"><b>1.8%</b> <span>9 of 500, all from the join rule</span></td></tr>
+          <tr><th scope="row">When it flags a query that ran, how often it’s right</th><td><b>98.6%</b> <span>68 of 69</span></td><td><b>95.5%</b> <span>85 of 89</span></td></tr>
+          <tr><th scope="row">Silent wrong answers caught before running</th><td><b>22.1%</b> <span>68 of 308: 30 by my rules, 38 only by grainguard</span></td><td><b>25.4%</b> <span>85 of 335: 29 by my rules, 56 only by grainguard</span></td></tr>
+          <tr><th scope="row">Known-correct queries wrongly flagged</th><td colspan="2"><b>1.8%</b> <span>9 of 500, all by grainguard. My own rules flagged 0 of 500.</span></td></tr>
         </tbody>
       </table>
       </div>
+      <p class="note">For comparison, 87.0% and 84.4% of all the queries that ran were wrong.</p>
       <div class="plumb-lessons">
-        <div class="prose"><h4>Where it stops</h4><p>It misses more than it catches. In a review of 30 misses, half came from the model misreading the question, and no check against the data can see that.</p></div>
-        <div class="prose"><h4>Where I was wrong</h4><p>I loosened one rule after seeing a single odd query. Then I broke correct queries on purpose to test it, and found the change was hiding 14 real typos. I fixed it.</p></div>
-        <div class="prose"><h4>What’s next</h4><p>AI agents can already call it through an MCP server or REST API. How much its hints improve their accuracy is not measured yet.</p></div>
+        <div class="prose"><h4>Where it stops</h4><p>Most silent errors still get past it. In an AI-assisted review of 30 misses, half came from the model misreading the question, and no check against the data can see that.</p></div>
+        <div class="prose"><h4>Testing the tester</h4><p>I broke correct queries on purpose to see what Plumbline would miss. That exposed a rule I had loosened too far, which was hiding 14 real typos. I fixed it.</p></div>
+        <div class="prose"><h4>What’s next</h4><p>AI assistants can already plug into it, through MCP or a REST API. Next I’m measuring how much its hints improve their answers.</p></div>
       </div>
       <p class="links"><a href="https://github.com/DerekYHuang/Plumbline">Plumbline on GitHub</a> <a href="https://github.com/DerekYHuang/Plumbline/blob/main/docs/plumbline-demo.mp4">90-second demo</a> <a href="https://github.com/DerekYHuang/Plumbline/blob/main/docs/findings-log.md">Findings log</a></p>
     </div>
   </div>
 </section>
 
-<section class="section on-mist case" id="electricity" aria-labelledby="power-title">
+<section class="section on-mist experience" id="experience" aria-labelledby="exp-title">
   <div class="wrap">
-    <p class="flip"><span class="first">r = 0.00</span> <span class="checked">r = −0.50</span></p>
+    <h2 id="exp-title">Experience</h2>
+    <div class="job">
+      <div class="job-head"><h3>Data Science Alliance</h3><p>Data Scientist Intern<br>Aug 2025 – Mar 2026, San Diego</p></div>
+      <ul class="job-list">
+        <li>Built Python and SQL pipelines that clean and transform large structured datasets for machine learning experiments, reducing manual processing across several projects.</li>
+        <li>Added LLM summarization to analytics workflows, and tested prompts through error analysis and output validation.</li>
+        <li>Found schema inconsistencies, added validation checks and documented the transformation logic.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="job-head"><h3>Delta Rising Foundation</h3><p>Data Scientist Researcher, volunteer<br>Aug 2025 – Dec 2025, Garden Grove</p></div>
+      <ul class="job-list">
+        <li>Combined geospatial and environmental datasets to help identify sites for redwood reforestation and carbon storage.</li>
+        <li>Wrote reusable scripts that automated spatial data preparation, and used machine learning to evaluate environmental variables.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="job-head"><h3>UC San Diego</h3><p>B.S. in Data Science<br>Sept 2024 – Sept 2026, La Jolla</p></div>
+    </div>
+    <dl class="skills">
+      <div><dt>Languages</dt><dd>Python, SQL (PostgreSQL, MySQL, BigQuery), R, Bash, JavaScript, Java, C++, C</dd></div>
+      <div><dt>Machine learning and statistics</dt><dd>Classification, regression, model validation, feature engineering, hypothesis testing, A/B testing, experimental design, time series</dd></div>
+      <div><dt>LLMs</dt><dd>Evaluation, prompting, retrieval-augmented generation, Hugging Face, PyTorch, Ollama</dd></div>
+      <div><dt>Data engineering</dt><dd>Airflow, dbt, DuckDB, Spark, Docker, AWS, GCP, data validation, Git, Linux</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section case" id="electricity" aria-labelledby="power-title">
+  <div class="wrap">
+    <p class="flip"><span class="first">Demand drove prices up.</span> <span class="checked">Sales barely moved.</span></p>
     <div class="case-grid">
       <div class="prose">
-        <h2 class="case-title" id="power-title">The correlation that read zero</h2>
-        <p>I wanted to test whether rising demand explains California’s rising electricity prices. My first pass compared monthly sales with monthly prices and found no relationship at all, which was hard to believe for a price that had climbed for two decades.</p>
-        <p>The cause was the seasons. Summer and winter swings in demand buried the long-term pattern. Averaged by year, prices tended to be higher in years when utilities sold <em>less</em> power, across 25 years of data.</p>
-        <p>That is a correlation between two trending series, not a cause, and state totals can’t isolate data centers. It does mean rising sales alone can’t explain the bill.</p>
-        <p class="links"><a href="https://github.com/DerekYHuang/Datacenter_Footprint_Tracker">Code and method on GitHub</a></p>
+        <h2 class="case-title" id="power-title">Testing the obvious answer</h2>
+        <p>People using more power is the easy explanation for California’s rising electricity prices, so I tested it against public data.</p>
+        <p>My first pass compared sales and prices month by month and found no link at all (r&nbsp;=&nbsp;0.00). The seasons were hiding it: summer and winter swings buried the long-term pattern. Averaged by year, prices tended to be higher when utilities sold <em>less</em> power (r&nbsp;=&nbsp;−0.50, 25 years).</p>
+        <p>That is a correlation between two trending series, not a cause. But sales were almost the same in 2000 and 2024, so rising sales alone can’t explain the price.</p>
+        <p class="links"><a href="https://github.com/DerekYHuang/Datacenter_Footprint_Tracker">Method and results on GitHub</a></p>
       </div>
-      <!-- VISUAL: #viz-power in css/work.css, inline SVG -->
       <figure class="viz" id="viz-power">
         <figcaption>
           <h3>The price nearly tripled. The electricity sold barely moved.</h3>
@@ -202,83 +233,45 @@
   </div>
 </section>
 
-<section class="section case" id="contamination" aria-labelledby="rag-title">
+<section class="section on-mist case" id="contamination" aria-labelledby="rag-title">
   <div class="wrap">
-    <p class="flip"><span class="first">4 of 7</span> <span class="checked">3 of 7</span></p>
-    <div class="case-grid">
-      <div class="prose">
-        <h2 class="case-title" id="rag-title">I fixed the scoring and my score went down</h2>
-        <p>Many of Silicon Valley’s old chip plants are Superfund sites, and the records are dense. I’m building a question-answering system over those documents that runs entirely on my own computer, with no cloud service.</p>
-        <p>My first test said it got 4 of 7 answers right. Reading them, I found that one “correct” answer was the model saying it couldn’t find the answer. It had repeated enough of the question to pass a keyword check. I fixed the metric and kept the lower score.</p>
-        <p>The test now has 14 questions, and it shows where the work is: the system finds the right document far more often than it gives the right answer.</p>
-        <p class="links"><a href="https://github.com/DerekYHuang/Semiconductor_Risk_Q-A">Code and evaluation on GitHub</a></p>
+    <p class="flip"><span class="first">It passed my test.</span> <span class="checked">My test was wrong.</span></p>
+    <figure class="grade">
+      <figcaption>The answer key and the model’s answer share 6 of 10 keywords. The pass mark was 4 of 10.</figcaption>
+      <div>
+        <h3>Answer key</h3>
+        <blockquote>About 9 acres; <mark>Applied Materials began making semiconductor wafers</mark> in the building in 1974.</blockquote>
       </div>
-      <!-- VISUAL: #viz-rag in css/work.css, inline SVG -->
-      <figure class="viz" id="viz-rag">
-        <figcaption>
-          <h3>13 right documents, 5 right answers</h3>
-          <p>Each column is one of the 14 test questions, grouped by how it ended.</p>
-        </figcaption>
-        <ul class="vr">
-          <li class="vr-row vr-row-doc"><p><b>13</b> <span>Right document retrieved<span class="visually-hidden">: every question except 2</span></span></p><svg viewBox="0 0 560 40" aria-hidden="true"><rect class="vr-doc" x="7" y="7" width="26" height="26"/><rect class="vr-doc" x="47" y="7" width="26" height="26"/><rect class="vr-doc" x="87" y="7" width="26" height="26"/><rect class="vr-doc" x="127" y="7" width="26" height="26"/><rect class="vr-doc" x="167" y="7" width="26" height="26"/><rect class="vr-doc" x="207" y="7" width="26" height="26"/><rect class="vr-doc" x="247" y="7" width="26" height="26"/><rect class="vr-miss" x="289" y="9" width="22" height="22"/><rect class="vr-doc" x="327" y="7" width="26" height="26"/><rect class="vr-doc" x="367" y="7" width="26" height="26"/><rect class="vr-doc" x="407" y="7" width="26" height="26"/><rect class="vr-doc" x="447" y="7" width="26" height="26"/><rect class="vr-doc" x="487" y="7" width="26" height="26"/><rect class="vr-doc" x="527" y="7" width="26" height="26"/></svg></li>
-          <li class="vr-row vr-row-ok"><p><b>5</b> <span>Matches the reference answer<span class="visually-hidden">: questions 3, 4, 6, 10 and 11</span></span></p><svg viewBox="0 0 560 40" aria-hidden="true"><circle class="vr-ok" cx="20" cy="20" r="14"/><circle class="vr-ok" cx="60" cy="20" r="14"/><circle class="vr-ok" cx="100" cy="20" r="14"/><circle class="vr-ok" cx="140" cy="20" r="14"/><circle class="vr-ok" cx="180" cy="20" r="14"/><circle class="vr-none" cx="220" cy="20" r="2"/><circle class="vr-none" cx="260" cy="20" r="2"/><circle class="vr-none" cx="300" cy="20" r="2"/><circle class="vr-none" cx="340" cy="20" r="2"/><circle class="vr-none" cx="380" cy="20" r="2"/><circle class="vr-none" cx="420" cy="20" r="2"/><circle class="vr-none" cx="460" cy="20" r="2"/><circle class="vr-none" cx="500" cy="20" r="2"/><circle class="vr-none" cx="540" cy="20" r="2"/></svg></li>
-          <li class="vr-row vr-row-false"><p><b>1</b> <span>Scored correct, but the answer is wrong<span class="visually-hidden">: question 9</span></span></p><svg viewBox="0 0 560 40" aria-hidden="true"><circle class="vr-none" cx="20" cy="20" r="2"/><circle class="vr-none" cx="60" cy="20" r="2"/><circle class="vr-none" cx="100" cy="20" r="2"/><circle class="vr-none" cx="140" cy="20" r="2"/><circle class="vr-none" cx="180" cy="20" r="2"/><circle class="vr-false" cx="220" cy="20" r="14"/><path class="vr-cut" d="M214 14L226 26M226 14L214 26"/><circle class="vr-none" cx="260" cy="20" r="2"/><circle class="vr-none" cx="300" cy="20" r="2"/><circle class="vr-none" cx="340" cy="20" r="2"/><circle class="vr-none" cx="380" cy="20" r="2"/><circle class="vr-none" cx="420" cy="20" r="2"/><circle class="vr-none" cx="460" cy="20" r="2"/><circle class="vr-none" cx="500" cy="20" r="2"/><circle class="vr-none" cx="540" cy="20" r="2"/></svg></li>
-          <li class="vr-row vr-row-ref"><p><b>6</b> <span>Refused: said it couldn’t find the answer<span class="visually-hidden">: questions 1, 2, 5, 7, 13 and 14</span></span></p><svg viewBox="0 0 560 40" aria-hidden="true"><circle class="vr-none" cx="20" cy="20" r="2"/><circle class="vr-none" cx="60" cy="20" r="2"/><circle class="vr-none" cx="100" cy="20" r="2"/><circle class="vr-none" cx="140" cy="20" r="2"/><circle class="vr-none" cx="180" cy="20" r="2"/><circle class="vr-none" cx="220" cy="20" r="2"/><path class="vr-ref" d="M248 20H272"/><path class="vr-ref" d="M288 20H312"/><path class="vr-ref" d="M328 20H352"/><path class="vr-ref" d="M368 20H392"/><path class="vr-ref" d="M408 20H432"/><path class="vr-ref" d="M448 20H472"/><circle class="vr-none" cx="500" cy="20" r="2"/><circle class="vr-none" cx="540" cy="20" r="2"/></svg></li>
-          <li class="vr-row vr-row-bad"><p><b>2</b> <span>Wrong<span class="visually-hidden">: questions 8 and 12</span></span></p><svg viewBox="0 0 560 40" aria-hidden="true"><circle class="vr-none" cx="20" cy="20" r="2"/><circle class="vr-none" cx="60" cy="20" r="2"/><circle class="vr-none" cx="100" cy="20" r="2"/><circle class="vr-none" cx="140" cy="20" r="2"/><circle class="vr-none" cx="180" cy="20" r="2"/><circle class="vr-none" cx="220" cy="20" r="2"/><circle class="vr-none" cx="260" cy="20" r="2"/><circle class="vr-none" cx="300" cy="20" r="2"/><circle class="vr-none" cx="340" cy="20" r="2"/><circle class="vr-none" cx="380" cy="20" r="2"/><circle class="vr-none" cx="420" cy="20" r="2"/><circle class="vr-none" cx="460" cy="20" r="2"/><path class="vr-bad" d="M490 10L510 30M510 10L490 30"/><path class="vr-bad" d="M530 10L550 30M550 10L530 30"/></svg></li>
-        </ul>
-        <div class="vr-ids" aria-hidden="true"><p>Question number</p><ol><li>3</li><li>4</li><li>6</li><li>10</li><li>11</li><li>9</li><li>1</li><li>2</li><li>5</li><li>7</li><li>13</li><li>14</li><li>8</li><li>12</li></ol></div>
-        <p class="note">The scoring script says 6 of 14, because it counts matching keywords. Question 9 passed it with the wrong dates: the answer gave 1961 to 1995, and the reference says 1970 to early 1985. Question 4 is counted as correct, though it left out the years. Fourteen questions is a small test, so these are counts, not percentages.</p>
-      </figure>
+      <div>
+        <h3>Model’s answer, marked correct</h3>
+        <blockquote>I couldn’t find the information on the size of the <mark>Applied Materials</mark> Superfund site in Santa Clara, and I also couldn’t find the information on when the company <mark>began making semiconductor wafers</mark> there.</blockquote>
+      </div>
+    </figure>
+    <div class="prose">
+      <h2 class="case-title" id="rag-title">Full marks for “I don’t know”</h2>
+      <p>Many of Silicon Valley’s old chip plants are Superfund sites, and the records are dense. I’m building a question-answering system over those documents that runs entirely on my own computer, with no cloud service.</p>
+      <p>Its first score was 4 of 7. Reading the answers, I found the scorer had passed a refusal, because it repeated enough words from the question. I fixed the scorer and reported the lower score, 3 of 7.</p>
+      <p class="links"><a href="https://github.com/DerekYHuang/Semiconductor_Risk_Q-A">Code and evaluation on GitHub</a></p>
     </div>
   </div>
 </section>
 
-<section class="section on-mist more" aria-labelledby="more-title">
+<section class="section more" aria-labelledby="more-title">
   <div class="wrap">
     <h2 id="more-title">Also built</h2>
     <div class="more-row">
       <h3>Semiconductor data pipeline</h3>
       <div class="prose">
-        <p>An Airflow, dbt and DuckDB pipeline modelled on UC Berkeley’s BOMB transistor dataset: it converts HDF5 files to Parquet, loads S3, and builds a star schema with one fact table and three dimensions. The original files aren’t publicly downloadable, so I wrote a generator and developed it on synthetic data.</p>
+        <p>Airflow, dbt and DuckDB code modelled on UC Berkeley’s BOMB transistor dataset. It converts raw scientific files to Parquet, uploads them to S3 and builds analysis-ready tables. The original files aren’t publicly downloadable, so I wrote a generator and developed it on synthetic data. Connecting the S3 and dbt steps end to end is still to do.</p>
         <p class="links"><a href="https://github.com/DerekYHuang/BerkeleyOpenMosdataBase">Pipeline on GitHub</a></p>
       </div>
     </div>
     <div class="more-row">
       <h3>Math reasoning with a 4B model</h3>
       <div class="prose">
-        <p>A four-person UC San Diego team entry in a Kaggle competition, testing prompt engineering and fine-tuning on Qwen3-4B. I ran and scored a 250-question baseline: 151 right, or 60.4%.</p>
+        <p>A four-person UC San Diego team entry in a Kaggle competition, testing prompt engineering and fine-tuning on Qwen3-4B. I ran and scored a 250-question baseline with the untuned model and starter prompts: 151 right, or 60.4%.</p>
         <p class="links"><a href="https://github.com/DerekYHuang/Math-Reasoning-Model">Team project on GitHub</a> <a href="https://github.com/benjiengee/151B_SP26_Competition/tree/derek">My baseline run</a></p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="section experience" id="experience" aria-labelledby="exp-title">
-  <div class="wrap">
-    <h2 id="exp-title">Experience</h2>
-    <div class="job">
-      <div class="job-head"><h3>Data Science Alliance</h3><p>Data Scientist Intern<br>Aug 2025 – Mar 2026, San Diego</p></div>
-      <ul class="job-list">
-        <li>Built Python and SQL pipelines that clean and transform large structured datasets for machine learning experiments, replacing manual steps across several projects.</li>
-        <li>Added LLM summarization to analytics workflows, and tested prompts through error analysis and output validation.</li>
-        <li>Found schema inconsistencies, added validation checks and documented the transformation logic.</li>
-      </ul>
-    </div>
-    <div class="job">
-      <div class="job-head"><h3>Delta Rising Foundation</h3><p>Data Scientist Researcher, volunteer<br>Aug 2025 – Dec 2025, Garden Grove</p></div>
-      <ul class="job-list">
-        <li>Combined geospatial and environmental datasets to help identify sites for redwood reforestation and carbon storage.</li>
-        <li>Wrote reusable scripts that automated spatial data preparation, and used machine learning to evaluate environmental variables.</li>
-      </ul>
-    </div>
-    <div class="job">
-      <div class="job-head"><h3>UC San Diego</h3><p>B.S. in Data Science<br>Sept 2024 – Sept 2026, La Jolla</p></div>
-      <dl class="skills">
-        <div><dt>Languages</dt><dd>Python, SQL (PostgreSQL, MySQL, BigQuery), R, Bash, JavaScript, Java, C++, C</dd></div>
-        <div><dt>Machine learning and statistics</dt><dd>Classification, regression, model validation, feature engineering, hypothesis testing, A/B testing, experimental design, time series</dd></div>
-        <div><dt>LLMs</dt><dd>Evaluation, prompting, retrieval-augmented generation, Hugging Face, PyTorch, Ollama</dd></div>
-        <div><dt>Data engineering</dt><dd>Airflow, dbt, DuckDB, Spark, Docker, AWS, GCP, data validation, Git, Linux</dd></div>
-      </dl>
     </div>
   </div>
 </section>
