@@ -1,0 +1,16 @@
+/* The same words as an ordinary page: for printing, and when the pond can't be drawn. */
+html,body{height:auto!important;overflow:visible!important;position:static!important}
+body{background:#FBF5E1!important;color:#24382F}
+canvas,.me,.pause,.hud,.bar,.panel,.note,#stops,.title svg,.sign{display:none!important}
+.title{position:static!important;opacity:1!important;visibility:visible!important;translate:none!important}
+.title h1{line-height:1.1!important}
+.title .vh{position:static;width:auto;height:auto;clip-path:none;font:800 3rem/1.05 Archivo,sans-serif;letter-spacing:-.03em}
+.title,.words{display:block!important;max-width:44rem;margin:0 auto;padding:28px 24px 0}
+.words{padding-bottom:40px}
+.words section{margin-bottom:34px;break-inside:avoid}
+.words h2{font:800 1.8rem/1.1 Archivo,sans-serif;letter-spacing:-.03em;margin-bottom:10px}
+.words p+p{margin-top:10px}
+.words .hello img{width:72px;height:72px;border-radius:50%}
+.words .acts{margin-top:14px}
+.words .go{background:none;color:inherit;box-shadow:none;padding:9px 0;margin:0 14px 0 0;text-decoration:underline;font-weight:650}
+@media print{body{background:#fff!important;font-size:11pt}.title,.words{max-width:none;padding:0}.title .vh{font-size:26pt}.words h2{font-size:15pt}.words section{margin:14px 0 0}.words .rows li{padding:6px 0;break-inside:avoid}.words .path li{padding-left:0}.words .path li::before,.words .path li::after{display:none!important}.words .go,.words .hello img{display:none!important}}
