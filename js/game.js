@@ -1,0 +1,34 @@
+// Lily skip: hold to aim, let go to jump. The longer you hold, the farther the frog goes.
+const game=(()=>{const c=$('#g'),k=c.getContext('2d'),hud=$('.hud'),INK_='#3B2F22';let course=[],i=0,pts=0,tries=3,row=0,best=0,held=0,holding=false,pops=[],run=false,dirty=false;try{best=+localStorage.getItem('lilyskip')||0}catch{}
+const intro=(done=false)=>`<h2>${done?`You got ${pts} point${pts===1?'':'s'}`:'Skip the pond'}</h2><p>${done?(pts&&pts>=best?'That’s your best score so far.':`Your best score is ${best}.`):'Hold on the pond (or hold Space) to aim, then let go to jump. A longer hold is a longer jump.'}</p>${done?'':'<ul class="how"><li>Every lily pad is 1 point.</li><li>Middle of a pad: 2, then 3 in a row.</li><li>Three splashes end the game.</li></ul>'}<button class="go" data-play>${done?'Play again':'Start the game'}</button>`;
+const tall=()=>innerWidth<innerHeight,MIN=1.1,reach=()=>tall()?4.3:6.4,R_=(a,b)=>a+Math.random()*(b-a);
+const speed=()=>1.25-Math.min(.45,i*.018);// seconds for the aim to run from near to far
+function grow(){const l=course.at(-1),n=course.length,r=Math.max(.62,(tall()?1.05:1.2)-n*.03),gap=l.r+r+R_(.35,Math.min(tall()?1.3:2.3,.8+n*.1)),x=l.bx+Math.min(reach()-.5,gap);const p={game:1,x,bx:x,z:STOPS[5].z,r,a:R_(0,6.28),s:R_(0,20),y:0,tx:0,tz:0,vx:0,vz:0,dip:0,vd:0,drift:n>8&&n%2?R_(.25,.5):0,ph:R_(0,6)};course.push(p)}
+// the pond shader has room for four extra pads: the last one, this one and the next two
+const show=()=>{for(let j=pads.length;j--;)if(pads[j].game)pads.splice(j,1);course.slice(Math.max(0,i-1),i+3).filter(p=>p.game).forEach(p=>pads.push(p))};
+function start(){course=[pads.find(p=>p.st===5)];course[0].bx=course[0].x;i=0;pts=0;tries=3;row=0;held=0;holding=false;pops=[];api.off=0;run=true;api.on=true;api.pad=course[0];for(let j=0;j<4;j++)grow();show();document.body.classList.add('playing');hud.hidden=false;hud.querySelector('button').focus({preventScroll:true})}
+function stop(say){if(!run)return;run=api.on=false;api.power=0;holding=false;if(pts>best){best=pts;try{localStorage.setItem('lilyskip',best)}catch{}}for(let j=pads.length;j--;)if(pads[j].game)pads.splice(j,1);frog.hop=null;frog.h=0;frog.x=STOPS[5].x;frog.z=STOPS[5].z;frog.y=surf(5);cur=5;const G_=goal();cam.e=G_.e;cam.t=G_.t;cam.f=G_.f;cv.classList.add('cut');cv.offsetWidth;requestAnimationFrame(()=>cv.classList.remove('cut'));document.body.classList.remove('playing');hud.hidden=true;STOPS[5].html=intro();if(say){const p=$('.panel');p.innerHTML=intro(true);const h=p.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}}
+const press=()=>{if(run&&!frog.hop&&!paused&&!holding){holding=true;held=0}};
+const aim=()=>{const u=(held/speed())%2;return u<1?u:2-u};
+function release(){if(!holding)return;holding=false;if(!run||frog.hop||paused)return;jump(MIN+aim()*(reach()-MIN))}
+function jump(d){api.power=0;const x1=frog.x+d;let to=null;for(const p of course.slice(i,i+3)){if(Math.abs(x1-p.x)<p.r*.98){to=p;p.still=1;break}}
+const dur=calm?.35:.5+d*.055;frog.hop={i:5,t:0,d:dur,x0:frog.x,z0:frog.z,y0:frog.y,x1,z1:frog.z,y1:to?.06:-1.7,up:.55+d*.17,off:0,done:()=>land(to,x1)};frog.ty=Math.PI/2;frog.sac=.9}
+function pop(s,x,good=true){pops.push({s,x,t:0,c:good?'#FFFDF2':'#FFC9B8'})}
+function land(to,x1){if(!run)return;if(!to){tries--;row=0;ring(x1,frog.z,1.3);splash(x1,frog.z,22);pop('Splash!',x1,false);frog.x=api.pad.x+api.off;frog.y=.06;if(tries<=0)setTimeout(()=>stop(true),calm?300:750);return}
+const n=course.indexOf(to);api.pad=to;api.off=x1-to.x;if(n>i){const mid=Math.abs(api.off)<to.r*.3;row=mid?row+1:0;const g_=mid?Math.min(3,1+row):1;pts+=g_;pop(mid?`+${g_} Perfect`:'+1',x1);i=n;while(course.length<i+5)grow();show()}}
+const at=(x,y,z)=>{const p=M4.pt(VP,[x,y,z]);return[(p[0]+1)/2*innerWidth,(1-p[1])/2*innerHeight]};
+function tick(dt,t){const w=innerWidth,h=innerHeight,q=Math.min(2,devicePixelRatio);api.ease=clamp(api.ease+(run?dt*3:-9));if(c.width!==Math.round(w*q)||c.height!==Math.round(h*q)){c.width=Math.round(w*q);c.height=Math.round(h*q)}if(!run&&!dirty)return;k.setTransform(q,0,0,q,0,0);k.clearRect(0,0,w,h);dirty=run;if(!run)return;
+for(const p of course.slice(i,i+3))if(p.drift&&!p.still&&!calm)p.x=p.bx+Math.sin(t*1.3+p.ph)*p.drift;
+if(holding&&!frog.hop){held+=dt;const u=aim(),d=MIN+u*(reach()-MIN),x1=frog.x+d,z=frog.z,up=.55+d*.17;api.power=Math.max(.01,u);
+// the path of the jump, and a ring where the frog would land
+const n=Math.round(5+d*1.6);for(let j=1;j<n;j++){const v=j/n,p=at(frog.x+d*v,.35+4*up*v*(1-v)*.8+(1-v)*.3,z);k.beginPath();k.arc(p[0],p[1],5.4,0,7);k.fillStyle=INK_;k.fill();k.beginPath();k.arc(p[0],p[1],3.3,0,7);k.fillStyle='#FFFDF2';k.fill()}
+const o=at(x1,.08,z),a=at(x1+.42,.08,z),b=at(x1,.08,z+.42),rx=Math.abs(a[0]-o[0]),ry=Math.max(5,Math.abs(b[1]-o[1]));for(const[col,lw]of[[INK_,9],['#FFFDF2',4.5]]){k.beginPath();k.ellipse(o[0],o[1],rx,ry,0,0,7);k.strokeStyle=col;k.lineWidth=lw;k.stroke()}k.beginPath();k.ellipse(o[0],o[1],rx*.2,ry*.2,0,0,7);k.fillStyle='#FFFDF2';k.fill()}else if(!frog.hop){api.power=0;
+if(i===0&&tries===3){const p=at(frog.x,2.05,frog.z);k.font='650 19px Atkinson';const s='Hold, then let go',m=k.measureText(s).width/2+16;k.beginPath();k.roundRect(p[0]-m,p[1]-21,m*2,42,14);k.fillStyle='#FBF5E1';k.fill();k.fillStyle='#24382F';k.textAlign='center';k.textBaseline='middle';k.fillText(s,p[0],p[1]+1)}}
+k.textBaseline='alphabetic';for(const p of pops){p.t+=dt;const o=at(p.x,1.5+(calm?0:p.t*.6),frog.z);k.globalAlpha=clamp(3-p.t*2.6);k.font='800 32px Archivo';k.textAlign='center';k.lineJoin='round';k.lineWidth=8;k.strokeStyle=INK_;k.strokeText(p.s,o[0],o[1]);k.fillStyle=p.c;k.fillText(p.s,o[0],o[1])}k.globalAlpha=1;pops=pops.filter(p=>p.t<1.15);
+hud.querySelector('.n').textContent=pts;hud.querySelector('.t').textContent=tries;hud.querySelector('.tw').textContent=tries===1?'try':'tries'}
+document.addEventListener('click',e=>{if(e.target.closest('[data-play]'))start()});hud.querySelector('button').onclick=()=>stop(true);
+addEventListener('pointerup',release);addEventListener('pointercancel',()=>{holding=false;api.power=0});addEventListener('blur',()=>{holding=false;api.power=0});cv_menu();function cv_menu(){$('#c').addEventListener('contextmenu',e=>run&&e.preventDefault())}
+const mine=e=>run&&e.key===' '&&!e.target.closest('.pause,.me,.bar');
+addEventListener('keydown',e=>{if(!run)return;if(mine(e)){e.preventDefault();if(!e.repeat)press()}if(e.key==='Escape'){e.stopImmediatePropagation();stop(true)}},true);
+addEventListener('keyup',e=>{if(mine(e)){e.preventDefault();release()}},true);
+const api={on:false,ease:0,power:0,off:0,pad:null,intro,press,release,tick,left(n){if(n!==5)stop(false)},get state(){const n=course[i+1];return{pts,tries,i,best,holding,hold:n?(n.x-frog.x-MIN)/(reach()-MIN)*speed():0,water:n?((api.pad.x+api.pad.r+n.x-n.r)/2-frog.x-MIN)/(reach()-MIN)*speed():0,held}}};return api})();
