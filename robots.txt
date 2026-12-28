@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://derekyhuang.github.io/Portfolio_Website/sitemap.xml
