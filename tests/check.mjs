@@ -13,8 +13,8 @@ const BASE = '/Portfolio_Website/';
 // `proof` is text the source must contain (--online). The page has none at the moment.
 const NUMBERS = [];
 
-// Unsupported claims, the retired email and title, and the withdrawn resume.
-const BANNED = ['18%', '96,600', 'Superfund sites than', 'dyh003', 'DerekHuangResume', 'Data Scientist Researcher'];
+// Unsupported claims, and the retired email and title.
+const BANNED = ['18%', '96,600', 'Superfund sites than', 'dyh003', 'Data Scientist Researcher'];
 
 const failures = new Set();
 const fail = (where, message) => failures.add(`${where}: ${message}`);
