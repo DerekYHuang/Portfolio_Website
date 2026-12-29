@@ -45,6 +45,19 @@ function existsExact(path) {
   return true;
 }
 
+// Every puzzle must be solvable, and `best` must be the true shortest answer.
+const { PUZZLES, parse, slide, solve } = new Function(`${read('js/puzzles.js')};return { PUZZLES, parse, slide, solve }`)();
+PUZZLES.forEach((p, i) => {
+  const name = `puzzle ${i + 1}`;
+  const text = p.map.join('');
+  if (p.map.length !== 9 || p.map.some((r) => r.length !== 9)) fail(name, 'is not 9 by 9');
+  if (/[^.#FGpwPW]/.test(text) || text.split('F').length !== 2 || text.split('G').length !== 2) fail(name, 'needs one F and one G, and only known symbols');
+  const answer = solve(parse(p));
+  if (!answer) return fail(name, 'cannot be solved');
+  if (answer.length !== p.best) fail(name, `best is ${p.best}, but the shortest answer is ${answer.length}`);
+  if (![...answer].reduce(slide, parse(p)).win) fail(name, 'the solver and the rules disagree');
+});
+
 let checked = 0;
 function checkUrl(file, raw) {
   let url = raw.trim();

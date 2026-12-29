@@ -1,0 +1,132 @@
+// The puzzles and their rules, with no drawing in here, so the check can solve every one of them.
+// F frog, G firefly, # stone, p w flower (sets the frog's colour), P W crate (a frog of that colour breaks it).
+// `gaps` are openings in the bamboo: 'r4' is row 4, 'c2' is column 2. What leaves on one side comes in on the other.
+const DIR={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
+function parse(p){const g=p.map.map(r=>[...r]);let f;g.forEach((r,y)=>r.forEach((c,x)=>{if(c==='F'){f=[x,y];r[x]='.'}}));return{g,gaps:p.gaps||[],x:f[0],y:f[1],c:'',gone:[]}}
+function slide(s,d){const H=s.g.length,W=s.g[0].length,[dx,dy]=DIR[d],path=[[s.x,s.y]];let{x,y,c,gone}=s,win=false,hit=null,stop='edge',wraps=0;
+for(let n=0;n<40;n++){let a=x+dx,b=y+dy;if(a<0||b<0||a>=W||b>=H){if(!s.gaps.includes(dx?'r'+y:'c'+x))break;a=(a+W)%W;b=(b+H)%H;const o=s.g[b][a];if(o==='#'||/[PW]/.test(o)&&!gone.includes(b*W+a))break;wraps++}
+const t=s.g[b][a],k=b*W+a;if(t==='#'){stop='stone';break}if(/[PW]/.test(t)&&!gone.includes(k)){stop='crate';if(c===t.toLowerCase()){hit=k;gone=[...gone,k].sort((m,n)=>m-n)}break}x=a;y=b;path.push([x,y]);if(t==='p'||t==='w')c=t;if(t==='G'){win=true;break}}
+return{g:s.g,gaps:s.gaps,x,y,c,gone,path,win,hit,stop,wraps,moved:path.length>1||hit!==null}}
+// The shortest way to the firefly, or null from a dead end.
+function solve(s){const key=s=>s.x+' '+s.y+s.c+s.gone,q=[[s,'']],seen=new Set([key(s)]);for(let i=0;i<q.length;i++){const[a,m]=q[i];for(const d in DIR){const n=slide(a,d);if(n.win)return m+d;const k=key(n);if(!seen.has(k)){seen.add(k);q.push([n,m+d])}}}return null}
+const PUZZLES=[
+{tip:'The frog glides until something stops it. Swipe, tap or use the arrow keys to reach the firefly.',best:3,map:[
+'.........',
+'.#######.',
+'.#.....#.',
+'.#.....#.',
+'.#.....#.',
+'.#F......',
+'.#.....#.',
+'.#######.',
+'....G....']},
+{tip:'Find the way out first, then work backwards.',best:5,map:[
+'.........',
+'.#######.',
+'.#.....#.',
+'.#.....#.',
+'.#.....#.',
+'.#F....#.',
+'.......#.',
+'.#######G',
+'.........']},
+{tip:'There’s one opening. Which side do you need to come from?',best:7,map:[
+'.........',
+'.#.#####.',
+'.#.....#.',
+'.##....#.',
+'.#.....#.',
+'.#.....#.',
+'.#F....#.',
+'.#######.',
+'.....G...']},
+{tip:'A pink flower turns the frog pink, and a pink frog breaks pink crates.',best:7,map:[
+'.........',
+'.#####P#.',
+'.#.....#.',
+'G#...F.#.',
+'.#.......',
+'.#.....#.',
+'.#p....#.',
+'.#######.',
+'.........']},
+{tip:'Two colours now. The last flower you touch is the one that counts.',best:10,map:[
+'.........',
+'.#######.',
+'.#.F..w#.',
+'.......#.',
+'.#.....#.',
+'.#..p..#.',
+'.#...W.#.',
+'.#####P#.',
+'G........']},
+{tip:'This time the firefly is inside the box, but the answer isn’t.',best:8,map:[
+'.........',
+'.#######.',
+'.#F#.....',
+'.#.......',
+'.#.....#.',
+'...G...#.',
+'##.....#.',
+'.#######.',
+'.........']},
+{tip:'Go out one way and come back another.',best:11,map:[
+'.........',
+'.#######.',
+'.#.#...#.',
+'.#.......',
+'.#..G..#.',
+'.#F#...#.',
+'.#..#..#.',
+'.##.#.##.',
+'....#....']},
+{tip:'Colours, and open water too.',best:12,map:[
+'.........',
+'.#####.#.',
+'.#....P#.',
+'..F...###',
+'.#..Gp.P.',
+'.#....#..',
+'.#..#..#.',
+'.#######.',
+'.........']},
+{tip:'Both colours, inside and outside the box.',best:14,map:[
+'.........',
+'.#######.',
+'.#W...##.',
+'.#p#.....',
+'..PG...#.',
+'##.....#.',
+'.#w...F#.',
+'.#.##.##.',
+'.........']},
+{tip:'There’s a gap in the bamboo. Where does it lead?',best:8,gaps:['c4'],map:[
+'.....#...',
+'.#####.#.',
+'G#.....#.',
+'.#..F..#.',
+'.#.....#.',
+'.#.....#.',
+'.#.....#.',
+'.#######.',
+'...#.....']},
+{tip:'The gap works in both directions.',best:13,gaps:['r1'],map:[
+'.#.......',
+'.###P###.',
+'.#...P.##',
+'.#.....#.',
+'.#.....#.',
+'.#...p.#.',
+'.##F...#.',
+'G#.#####.',
+'.........']},
+{tip:'Everything at once. Take your time.',best:18,gaps:['r0'],map:[
+'.........',
+'.##.####.',
+'.#..P..#.',
+'.#.W#.F#.',
+'....G..#.',
+'...#.p.#.',
+'.##.w..#.',
+'.#######.',
+'.........']}];
